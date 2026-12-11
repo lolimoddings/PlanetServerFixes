@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<PluginData xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="GitHubPlugin">
+
+    <!-- The ID of your plugin, never change this -->
+    <Id>3948021D-B9ED-4FB1-8881-E134EE87D8ED</Id>
+
+    <!-- GitHub repository ID -->
+    <RepoId>lolimoddings/PlanetServerFixes</RepoId>
+
+    <!-- The name of your plugin that will appear in the plugin list -->
+    <FriendlyName>Planet Server Fixes</FriendlyName>
+
+    <!-- The author name that you want to appear in the plugin list -->
+    <Author>lolifamily</Author>
+
+    <!-- Optional tooltip for the plugin in the plugin list -->
+    <Tooltip>Fixes planet bugs on the server, mostly of huge planets. Players need no plugin.</Tooltip>
+
+    <!-- Optional plugin description. If omitted, this will be the same as the Tooltip. 1000 characters max. -->
+    <Description>Fixes planet bugs on the server, players need nothing:
+
+- Planets over 1049 km outer diameter (936 km for EarthLike) losing most of their terrain after a restart and for joining players, once dug into
+- Planets over 524 km (468 km) losing all their digging, or breaking, after a ship crash or voxel hand at one corner of their bounding box
+- Altitude of scripts and AI blocks jumping near the ground of huge planets, respawn ships and stations spawning in or above it
+- Bullets, missiles and camera blocks missing the terrain
+- Bots failing or waiting long for their paths
+- Slow planet loading and terrain near the ground, most of all on 4096 pixel heightmaps
+
+Terrain, materials and trees stay exactly as in vanilla, so nothing desyncs.
+
+No settings.
+    </Description>
+
+    <!-- Only source code in the Directory entries listed in SourceDirectories is compiled. Exclude any test projects or similar. -->
+    <SourceDirectories>
+        <Directory>ServerPlugin</Directory>
+        <Directory>Shared</Directory>
+    </SourceDirectories>
+
+    <!-- The current plugin version's commit hash -->
+    <Commit>HEAD</Commit>
+
+</PluginData>
