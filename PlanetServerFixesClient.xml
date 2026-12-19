@@ -29,6 +29,8 @@
 Terrain, materials and trees stay exactly as in vanilla, so nothing desyncs.
 
 For single player and worlds you host; dedicated servers need the Magnetar version. Conflicts with LOD Fixes. No settings.
+
+Highly recommended: add https://steamcommunity.com/sharedfiles/filedetails/?id=3855049448 to the mod list to fix client pixelation.
     </Description>
 
     <!-- Only source code in the Directory entries listed in SourceDirectories is compiled. Exclude any test projects or similar. -->

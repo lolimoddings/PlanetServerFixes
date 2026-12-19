@@ -3,6 +3,7 @@ global using Nodes = System.Collections.Generic.Dictionary<ulong, Sandbox.Engine
 using System;
 using System.Collections.Generic;
 using Sandbox.Engine.Voxels;
+using Sandbox.Game.Entities;
 using VRage.Voxels;
 using VRageMath;
 
@@ -16,6 +17,10 @@ internal readonly struct Octree(Nodes nodes, Leaves leaves, int height)
 {
     // Leaf LODs whose keys lose bits
     public const int FirstTruncatedLod = 16;
+
+    // Storage coordinates .NET Framework and .NET convert to the same int: past the int range and for NaN the former gives
+    // int.MinValue, the latter the nearest int and 0
+    private const double MaxCoordinate = 1 << 30;
 
     // The cells Untouched has yet to visit, a stack per thread (see Untouched)
     [ThreadStatic]
@@ -43,6 +48,29 @@ internal readonly struct Octree(Nodes nodes, Leaves leaves, int height)
         var corner = 16 << (height - FirstTruncatedLod + 1);
         return min.X < corner && min.Y < corner && min.Z < corner && max is { X: >= 0, Y: >= 0, Z: >= 0 };
     }
+
+    // Whether the voxels a client writes for a box of the voxel map reach the corner, for the requests the server has clients
+    // replay (see MyVoxelBaseAreaPatch and MyVoxelBaseCutoutPatch). The box is in voxels of the storage before rounding, as
+    // MyVoxelGenerator computes it for the operation. It rounds it out to voxels and clamps them into the storage, the same
+    // in LocalAABBToVoxelStorageMinMax and WorldAABBToVoxelStorageMinMax for a root voxel map, which has no storage offset
+    // (only MyVoxelPhysics has one): a box past a low face of the storage writes the voxels on that face. Cuts write one voxel
+    // more around (CutOutShape, CutOutShapeWithProperties).
+    public static bool ReachesCorner(MyVoxelBase voxel, BoundingBoxD box)
+    {
+        // No corner below the height where the keys lose bits, the requests stay the game's
+        if (voxel.Storage is not MyOctreeStorage storage || storage.m_treeHeight < FirstTruncatedLod)
+            return false;
+
+        // Clients round a box out of the int range to voxels the server cannot tell
+        if (!WithinIntRange(box.Min) || !WithinIntRange(box.Max))
+            return true;
+
+        MyVoxelGenerator.LocalAABBToVoxelStorageMinMax(voxel, ref box, out var min, out var max);
+        return ReachesCorner(storage, min - 1, max + 1);
+    }
+
+    // NaN fails the comparisons
+    private static bool WithinIntRange(Vector3D v) => Math.Abs(v.X) < MaxCoordinate && Math.Abs(v.Y) < MaxCoordinate && Math.Abs(v.Z) < MaxCoordinate;
 
     // The provider leaves of LOD 16+ (cells the data provider fills, untouched terrain) with their true LOD, found from the
     // root like MyOctreeStorage.ReadRange finds cells: a leaf first, otherwise a node with its children. The walk ends at

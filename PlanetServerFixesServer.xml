@@ -29,6 +29,8 @@
 Terrain, materials and trees stay exactly as in vanilla, so nothing desyncs.
 
 No settings.
+
+Strongly recommended: add https://steamcommunity.com/sharedfiles/filedetails/?id=3855049448 to the mod list to fix pixelation on clients, which this plugin can't.
     </Description>
 
     <!-- Only source code in the Directory entries listed in SourceDirectories is compiled. Exclude any test projects or similar. -->

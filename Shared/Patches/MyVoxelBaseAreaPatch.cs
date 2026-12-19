@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -19,10 +18,6 @@ namespace Shared.Patches;
 [HarmonyPatch]
 internal static class MyVoxelBaseAreaPatch
 {
-    // Storage coordinates .NET Framework and .NET convert to the same int: past the int range and for NaN the former gives
-    // int.MinValue, the latter the nearest int and 0
-    private const double MaxCoordinate = 1 << 30;
-
     // The server side request handlers, one per shape, each with the entity id of the voxel map first
     private static IEnumerable<MethodBase> TargetMethods() =>
         new[]
@@ -55,26 +50,13 @@ internal static class MyVoxelBaseAreaPatch
     private static bool CanPlaceInArea(MyVoxelBase.OperationType type, MyShape shape, long entityId) =>
         MyVoxelBase.CanPlaceInArea(type, shape) && !(MyEntities.TryGetEntityById(entityId, out MyVoxelBase voxel) && ReachesCorner(voxel.RootVoxel, shape.GetWorldBoundaries()));
 
-    // Whether the voxels a client writes for the box reach the corner. MyVoxelGenerator rounds the box out to voxels of the
-    // storage and clamps them into it (WorldAABBToVoxelStorageMinMax): a box past a low face of the storage writes the
-    // voxels on that face, a paint even where it changes nothing. A cut writes one voxel more around each cell (CutOutShape).
+    // Whether the voxels a client writes for the box reach the corner, with the box taken to voxels of the storage as
+    // WorldAABBToVoxelStorageMinMax takes it for voxel hands (GetVoxelShapeDimensions). A paint writes the voxels of the box
+    // even where it changes nothing.
     private static bool ReachesCorner(MyVoxelBase voxel, BoundingBoxD box)
     {
-        // No corner below the height where the keys lose bits, the requests stay the game's
-        if (voxel.Storage is not MyOctreeStorage octree || octree.m_treeHeight < Octree.FirstTruncatedLod)
-            return false;
-
-        // The box in voxels of the storage before rounding, as WorldAABBToVoxelStorageMinMax computes it. Clients round a
-        // box past MaxCoordinate to voxels the server cannot tell.
         var local = box.TransformFast(voxel.PositionComp.WorldMatrixNormalizedInv);
         local.Translate(voxel.StorageMin + voxel.SizeInMetresHalf);
-        if (!WithinIntRange(local.Min) || !WithinIntRange(local.Max))
-            return true;
-
-        MyVoxelGenerator.WorldAABBToVoxelStorageMinMax(voxel, ref box, out var min, out var max);
-        return Octree.ReachesCorner(octree, min - 1, max);
+        return Octree.ReachesCorner(voxel, local);
     }
-
-    // NaN fails the comparisons
-    private static bool WithinIntRange(Vector3D v) => Math.Abs(v.X) < MaxCoordinate && Math.Abs(v.Y) < MaxCoordinate && Math.Abs(v.Z) < MaxCoordinate;
 }

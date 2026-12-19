@@ -16,7 +16,8 @@ namespace Shared.Patches;
 // also where there is nothing to cut.
 // The keys are saved, and computed in traversals generic over value types, so they stay as they are and writes reaching
 // that corner are dropped. Around a planet it is empty space, at least 0.73 R above the highest ground. Clients replay the
-// voxel hand operations the server broadcasts, those are dropped before the broadcast (see MyVoxelBaseAreaPatch).
+// voxel hand operations and the cuts the server broadcasts, so those reaching the corner are not sent (see
+// MyVoxelBaseAreaPatch and MyVoxelBaseCutoutPatch, which lists the cuts still sent).
 // Every write goes through ExecuteOperationFast, with the game's two voxel operators (WriteRange for voxel hands, drills and
 // mining, CutOutSphereFast for explosions) or with those mods and other plugins pass to IMyStorage.ExecuteOperationFast. The
 // traversal splits the cells it enters whatever the operator does, so operators that only read reach the corner too. Each

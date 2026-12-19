@@ -33,6 +33,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Patches\MyStorageBaseLoadPatch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Patches\MyStorageBasePatch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Patches\MyVoxelBaseAreaPatch.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Patches\MyVoxelBaseCutoutPatch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Patches\MyVoxelBasePatch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Patches\MyVoxelGeometryIntersectPatch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Patches\MyVoxelGeometryPatch.cs" />

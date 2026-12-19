@@ -51,7 +51,9 @@ internal static class VoxelRaycast
     }
 
     // MyVoxelBase.GetIntersectionWithLine with the line in double up to the hit. The result is built like the game builds it,
-    // in float storage space, then its world point and normals, which the game takes from rounded vertices, are replaced.
+    // in float storage space, then its points and normals, which the game takes from the rounded line and vertices, are
+    // replaced. Its line keeps the direction and length of the double one: on huge planets the ends of a short line round to
+    // the same point or to neighbouring ones, and the direction between them is NaN or tens of degrees off.
     public static bool IntersectWorld(MyVoxelBase voxel, ref LineD worldLine, IntersectionFlags flags, out MyIntersectionResultLineTriangleEx? t)
     {
         t = null;
@@ -63,9 +65,10 @@ internal static class VoxelRaycast
         if (!Intersect(voxel.Storage.GetGeometry(), ref line, flags, out var hit, out var distance))
             return false;
 
-        var localLine = new Line(line.From, line.To);
+        var localLine = new Line(line.From, line.To) { Direction = line.Direction, Length = (float)line.Length };
         var result = new MyIntersectionResultLineTriangleEx(hit, voxel, ref localLine)
             {
+                IntersectionPointInObjectSpace = line.From + line.Direction * distance,
                 IntersectionPointInWorldSpace = worldLine.From + line.Direction * distance,
             };
         result.NormalInObjectSpace = result.NormalInWorldSpace = hit.InputTriangleNormal;
